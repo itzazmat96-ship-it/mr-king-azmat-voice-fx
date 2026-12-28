@@ -84,6 +84,8 @@
           pendingCandidates = [];
         } else if (packet.type === 'answer') {
           await peer.setRemoteDescription(packet.data);
+          for (const c of pendingCandidates) await peer.addIceCandidate(c);
+          pendingCandidates = [];
         } else if (packet.type === 'ice-candidate') {
           if (peer.remoteDescription) await peer.addIceCandidate(packet.data);
           else pendingCandidates.push(packet.data);
@@ -144,5 +146,6 @@
     }
   });
 
+  window.endRoyalCall = endCall;
   endBtn?.addEventListener('click', endCall);
 })();

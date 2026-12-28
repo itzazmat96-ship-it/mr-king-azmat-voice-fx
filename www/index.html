@@ -400,12 +400,14 @@ function stopMic(){
 }
 
 function finishMicStop(){
+ if(window.endRoyalCall) window.endRoyalCall();
  if(raf)cancelAnimationFrame(raf);
  raf=null;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  if(recordDestination){
   recordDestination.stream.getTracks().forEach(t=>t.stop());
   recordDestination=null;
+  window.royalProcessedStream=null;
  }
  if(ctx){ctx.close();ctx=null}
  source=bass=treble=gain=masterGain=monitorGain=analyser=null;
