@@ -93,6 +93,18 @@ button:active{transform:scale(.97)}
  </div>
  <div class="small">Adjust every slider by touch. Microphone permission is required.</div>
 </div>
+
+<div class="panel" id="recordPanel">
+ <div class="section-title">✦ ROYAL VOICE RECORDER ✦</div>
+ <div class="actions">
+  <button id="recordBtn" disabled>● START RECORDING</button>
+  <button id="recordStop" disabled>■ STOP RECORDING</button>
+ </div>
+ <audio id="playback" controls style="width:100%;margin-top:15px;display:none"></audio>
+ <div id="recordMessage" class="small">Start microphone first to enable recording.</div>
+ <div id="recordings" class="small"></div>
+</div>
+
 <div class="footer">POWERED BY MR KING AZMAT</div>
 
 <script>
@@ -180,48 +192,144 @@ document.getElementById('reset').addEventListener('click',()=>{
  showMessage('EQUALIZER RESET');
 });
 
+
+let recorder=null, recordingChunks=[], recordDestination=null, recordingUrl=null;
+
+const recordBtn=document.getElementById('recordBtn');
+const recordStop=document.getElementById('recordStop');
+const playback=document.getElementById('playback');
+const recordMessage=document.getElementById('recordMessage');
+const recordings=document.getElementById('recordings');
+
+function startRecording(){
+ if(!ctx||!recordDestination){recordMessage.textContent='START MIC FIRST';return}
+ if(!window.MediaRecorder){recordMessage.textContent='RECORDING NOT SUPPORTED';return}
+ try{
+  recordingChunks=[];
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+  recorder=mime?new MediaRecorder(recordDestination.stream,{mimeType:mime}):new MediaRecorder(recordDestination.stream);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)recordingChunks.push(e.data)};
+  recorder.onstop=()=>{
+   if(!recordingChunks.length){recordMessage.textContent='NO AUDIO RECORDED';return}
+   const blob=new Blob(recordingChunks,{type:recorder.mimeType||'audio/webm'});
+   if(recordingUrl)URL.revokeObjectURL(recordingUrl);
+   recordingUrl=URL.createObjectURL(blob);
+   playback.src=recordingUrl;
+   playback.style.display='block';
+   const ext=blob.type.includes('mp4')?'m4a':'webm';
+   const filename='MR-KING-AZMAT-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;
+   recordings.innerHTML='';
+   const link=document.createElement('a');
+   link.href=recordingUrl;
+   link.download=filename;
+   link.textContent='⬇ SAVE RECORDING';
+   link.style.cssText='display:inline-block;color:#00eaff;margin:12px;padding:10px;border:1px solid #00eaff;border-radius:10px';
+   recordings.appendChild(link);
+   recordMessage.textContent='RECORDING READY • PLAY OR SAVE';
+  };
+  recorder.start(500);
+  recordBtn.disabled=true;
+  recordStop.disabled=false;
+  recordMessage.textContent='● RECORDING LIVE';
+ }catch(e){recordMessage.textContent='RECORD ERROR: '+e.message}
+}
+
+function stopRecording(){
+ if(recorder&&recorder.state!=='inactive'){
+  recorder.stop();
+  recordBtn.disabled=!ctx;
+  recordStop.disabled=true;
+ }
+}
+
 async function startMic(){
  if(!enabled){showMessage('TURN ON DRAGON CORE FIRST');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  showMessage('MIC NOT AVAILABLE IN THIS APP');return;
+ }
  try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{
+   echoCancellation:true,noiseSuppression:true,autoGainControl:false
+  }});
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   await ctx.resume();
   source=ctx.createMediaStreamSource(stream);
   bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=180;
   treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;
-  gain=ctx.createGain();analyser=ctx.createAnalyser();
+  gain=ctx.createGain();
+  analyser=ctx.createAnalyser();
+  analyser.fftSize=1024;
+  recordDestination=ctx.createMediaStreamDestination();
+
   const get=k=>Number(document.querySelector(`[data-fx="${k}"]`).value);
-  bass.gain.value=get('bass');treble.gain.value=get('treble');gain.gain.value=get('volume')/100;
-  source.connect(bass);bass.connect(treble);treble.connect(gain);gain.connect(analyser);
+  bass.gain.value=get('bass');
+  treble.gain.value=get('treble');
+  gain.gain.value=Math.min(1.5,(get('volume')/100)*(get('speaker')/100));
+
+  source.connect(bass);
+  bass.connect(treble);
+  treble.connect(gain);
+  gain.connect(analyser);
   analyser.connect(ctx.destination);
+  gain.connect(recordDestination);
+
   document.getElementById('mic').disabled=true;
   document.getElementById('stop').disabled=false;
+  recordBtn.disabled=false;
+  recordStop.disabled=true;
+  recordMessage.textContent='MIC READY • RECORD WHEN YOU WANT';
   showMessage('MIC ACTIVE • LIVE MONITORING');
   drawMeter();
- }catch(e){showMessage('MIC ERROR: '+(e.message||'Permission required'))}
+ }catch(e){
+  showMessage('MIC ERROR: '+(e.message||'Permission required'));
+  stopMic();
+ }
 }
+
 function drawMeter(){
  if(!analyser)return;
- const data=new Uint8Array(analyser.frequencyBinCount);
+ const data=new Uint8Array(analyser.fftSize);
  const bars=[...meter.children];
  function frame(){
-  analyser.getByteFrequencyData(data);
-  bars.forEach((b,i)=>{b.style.height=(5+data[i*5]/255*55)+'px'});
+  if(!analyser)return;
+  analyser.getByteTimeDomainData(data);
+  let sum=0;
+  for(const v of data){const n=(v-128)/128;sum+=n*n}
+  const rms=Math.sqrt(sum/data.length);
+  const level=Math.min(1,rms*5);
+  bars.forEach((b,i)=>{
+   const variation=Math.max(0,level-(i/bars.length)*0.35);
+   b.style.height=(5+variation*55)+'px';
+  });
   raf=requestAnimationFrame(frame);
  }
  frame();
 }
+
 function stopMic(){
- if(raf)cancelAnimationFrame(raf);raf=null;
+ if(recorder&&recorder.state!=='inactive')stopRecording();
+ if(raf)cancelAnimationFrame(raf);
+ raf=null;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(recordDestination){
+  recordDestination.stream.getTracks().forEach(t=>t.stop());
+  recordDestination=null;
+ }
  if(ctx){ctx.close();ctx=null}
  source=bass=treble=gain=analyser=null;
  document.getElementById('mic').disabled=false;
  document.getElementById('stop').disabled=true;
+ recordBtn.disabled=true;
+ recordStop.disabled=true;
  if(!enabled)showMessage('VOICE ENGINE STANDBY');
 }
+
+recordBtn.addEventListener('click',startRecording);
+recordStop.addEventListener('click',stopRecording);
 document.getElementById('mic').addEventListener('click',startMic);
 document.getElementById('stop').addEventListener('click',stopMic);
+
 </script>
 </body>
 </html>
