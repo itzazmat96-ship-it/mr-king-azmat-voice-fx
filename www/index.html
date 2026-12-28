@@ -51,7 +51,7 @@ button:active{transform:scale(.97)}
   <div class="sub">ROYAL SECURITY GATE</div>
   <p id="lockTitle">CREATE YOUR PASSWORD</p>
   <input id="passOne" type="password" placeholder="Enter password" style="width:100%;padding:14px;margin:8px 0;border-radius:10px">
-  <input id="passTwo" type="password" placeholder="Confirm password" style="width:100%;padding:14px;margin:8px 0;border-radius:10px">
+
   <button id="unlockBtn" style="width:100%;margin-top:12px">SAVE / UNLOCK</button>
   <p id="lockMessage" class="small">Your password stays on this device.</p>
  </div>
@@ -114,35 +114,81 @@ const message=document.getElementById('message');
 const meter=document.getElementById('meter');
 const sliders=[...document.querySelectorAll('input[type=range]')];
 let enabled=false,stream=null,ctx=null,source=null,bass=null,treble=null,gain=null,analyser=null,raf=null;
+let echoDelay=null,echoFeedback=null,echoWet=null,reverbNode=null,reverbWet=null,masterGain=null,monitorGain=null;
 
 
 const lockScreen=document.getElementById('lockScreen');
 const passOne=document.getElementById('passOne');
-const passTwo=document.getElementById('passTwo');
 const lockTitle=document.getElementById('lockTitle');
 const lockMessage=document.getElementById('lockMessage');
 const unlockBtn=document.getElementById('unlockBtn');
 const savedPass=localStorage.getItem('royal_voice_password');
+
 if(savedPass){
  lockTitle.textContent='ENTER YOUR PASSWORD';
- passTwo.style.display='none';
+ unlockBtn.textContent='UNLOCK';
+}else{
+ lockTitle.textContent='CREATE YOUR PASSWORD';
+ unlockBtn.textContent='SET PASSWORD';
 }
+
 unlockBtn.addEventListener('click',async()=>{
- const a=passOne.value,b=passTwo.value;
- if(a.length<6){lockMessage.textContent='PASSWORD MUST BE AT LEAST 6 CHARACTERS';return}
- if(!savedPass&&a!==b){lockMessage.textContent='PASSWORDS DO NOT MATCH';return}
+ const a=passOne.value;
+ if(a.length<6){
+  lockMessage.textContent='PASSWORD MUST BE AT LEAST 6 CHARACTERS';
+  return;
+ }
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
+ const value=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+
  if(savedPass){
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
-  const value=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(value!==savedPass){lockMessage.textContent='WRONG PASSWORD';return}
+  if(value!==savedPass){
+   lockMessage.textContent='WRONG PASSWORD';
+   passOne.value='';
+   return;
+  }
  }else{
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
-  const value=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
   localStorage.setItem('royal_voice_password',value);
  }
+
  lockScreen.style.display='none';
- passOne.value='';passTwo.value='';
+ passOne.value='';
 });
+
+passOne.addEventListener('keydown',e=>{
+ if(e.key==='Enter')unlockBtn.click();
+});
+
+function makeReverbImpulse(audioCtx){
+ const length=Math.floor(audioCtx.sampleRate*1.8);
+ const impulse=audioCtx.createBuffer(2,length,audioCtx.sampleRate);
+ for(let ch=0;ch<2;ch++){
+  const data=impulse.getChannelData(ch);
+  for(let i=0;i<length;i++){
+   const fade=Math.pow(1-i/length,2.5);
+   data[i]=(Math.random()*2-1)*fade;
+  }
+ }
+ return impulse;
+}
+
+function updateAudioEffects(){
+ if(!ctx||!gain)return;
+ const get=k=>Number(document.querySelector(`[data-fx="${k}"]`).value);
+ if(echoDelay){
+  echoWet.gain.setTargetAtTime(get('echo')/180,ctx.currentTime,0.03);
+  echoFeedback.gain.setTargetAtTime(Math.min(0.55,get('echo')/180),ctx.currentTime,0.03);
+ }
+ if(reverbWet){
+  reverbWet.gain.setTargetAtTime(get('reverb')/130,ctx.currentTime,0.03);
+ }
+ if(masterGain){
+  masterGain.gain.setTargetAtTime(get('volume')/100,ctx.currentTime,0.03);
+ }
+ if(monitorGain){
+  monitorGain.gain.setTargetAtTime(get('speaker')/100,ctx.currentTime,0.03);
+ }
+}
 
 function showMessage(t){message.textContent=t}
 function setEnabled(v){
@@ -181,10 +227,9 @@ sliders.forEach(s=>s.addEventListener('input',()=>{
  const out=s.parentElement.querySelector('output');
  out.textContent=(fx==='bass'||fx==='treble'?val+' dB':val+(fx==='pitch'?' semitones':'%'));
  if(!ctx)return;
- if(fx==='bass'&&bass)bass.gain.value=val;
- if(fx==='treble'&&treble)treble.gain.value=val;
- if(fx==='volume'&&gain)gain.gain.value=val/100;
- if(fx==='speaker'&&gain)gain.gain.value=val/100;
+ if(fx==='bass'&&bass)bass.gain.setTargetAtTime(val,ctx.currentTime,0.03);
+ if(fx==='treble'&&treble)treble.gain.setTargetAtTime(val,ctx.currentTime,0.03);
+ if(['echo','reverb','volume','speaker'].includes(fx))updateAudioEffects();
 }));
 
 document.getElementById('reset').addEventListener('click',()=>{
@@ -250,7 +295,10 @@ async function startMic(){
  }
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:{
-   echoCancellation:true,noiseSuppression:true,autoGainControl:false
+   channelCount:1,
+   echoCancellation:false,
+   noiseSuppression:false,
+   autoGainControl:false
   }});
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   await ctx.resume();
@@ -258,6 +306,15 @@ async function startMic(){
   bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=180;
   treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;
   gain=ctx.createGain();
+  masterGain=gain;
+  monitorGain=ctx.createGain();
+  echoDelay=ctx.createDelay(1.0);
+  echoFeedback=ctx.createGain();
+  echoWet=ctx.createGain();
+  reverbNode=ctx.createConvolver();
+  reverbNode.buffer=makeReverbImpulse(ctx);
+  reverbWet=ctx.createGain();
+
   analyser=ctx.createAnalyser();
   analyser.fftSize=1024;
   recordDestination=ctx.createMediaStreamDestination();
@@ -265,14 +322,34 @@ async function startMic(){
   const get=k=>Number(document.querySelector(`[data-fx="${k}"]`).value);
   bass.gain.value=get('bass');
   treble.gain.value=get('treble');
-  gain.gain.value=Math.min(1.5,(get('volume')/100)*(get('speaker')/100));
+  echoDelay.delayTime.value=0.28;
+  echoFeedback.gain.value=0;
+  echoWet.gain.value=0;
+  reverbWet.gain.value=0;
+  masterGain.gain.value=get('volume')/100;
+  monitorGain.gain.value=get('speaker')/100;
 
   source.connect(bass);
   bass.connect(treble);
-  treble.connect(gain);
-  gain.connect(analyser);
-  analyser.connect(ctx.destination);
-  gain.connect(recordDestination);
+
+  treble.connect(masterGain);
+
+  treble.connect(echoDelay);
+  echoDelay.connect(echoWet);
+  echoWet.connect(masterGain);
+  echoDelay.connect(echoFeedback);
+  echoFeedback.connect(echoDelay);
+
+  treble.connect(reverbNode);
+  reverbNode.connect(reverbWet);
+  reverbWet.connect(masterGain);
+
+  masterGain.connect(analyser);
+  analyser.connect(monitorGain);
+  monitorGain.connect(ctx.destination);
+  masterGain.connect(recordDestination);
+
+  updateAudioEffects();
 
   document.getElementById('mic').disabled=true;
   document.getElementById('stop').disabled=false;
