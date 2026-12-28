@@ -1,5 +1,5 @@
 (() => {
-  const SIGNAL_URL = 'https://YOUR-SIGNAL-SERVER-URL';
+  const SIGNAL_URL = 'https://faculty-titten-mega-irc.trycloudflare.com';
   const status = document.getElementById('callStatus');
   const roomInput = document.getElementById('callRoom');
   const createBtn = document.getElementById('createCall');
