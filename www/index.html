@@ -45,6 +45,17 @@ button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
+<div id="lockScreen" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#17264b,#050711 70%);display:flex;align-items:center;justify-content:center;padding:24px">
+ <div class="panel" style="max-width:380px">
+  <h1>MR KING AZMAT</h1>
+  <div class="sub">ROYAL SECURITY GATE</div>
+  <p id="lockTitle">CREATE YOUR PASSWORD</p>
+  <input id="passOne" type="password" placeholder="Enter password" style="width:100%;padding:14px;margin:8px 0;border-radius:10px">
+  <input id="passTwo" type="password" placeholder="Confirm password" style="width:100%;padding:14px;margin:8px 0;border-radius:10px">
+  <button id="unlockBtn" style="width:100%;margin-top:12px">SAVE / UNLOCK</button>
+  <p id="lockMessage" class="small">Your password stays on this device.</p>
+ </div>
+</div>
 <h1>MR KING AZMAT</h1>
 <div class="sub">ROYAL VOICE STUDIO</div>
 <div class="tag">⚡ CYBER ROYAL X • VOICE ENGINE ⚡</div>
@@ -92,6 +103,35 @@ const meter=document.getElementById('meter');
 const sliders=[...document.querySelectorAll('input[type=range]')];
 let enabled=false,stream=null,ctx=null,source=null,bass=null,treble=null,gain=null,analyser=null,raf=null;
 
+
+const lockScreen=document.getElementById('lockScreen');
+const passOne=document.getElementById('passOne');
+const passTwo=document.getElementById('passTwo');
+const lockTitle=document.getElementById('lockTitle');
+const lockMessage=document.getElementById('lockMessage');
+const unlockBtn=document.getElementById('unlockBtn');
+const savedPass=localStorage.getItem('royal_voice_password');
+if(savedPass){
+ lockTitle.textContent='ENTER YOUR PASSWORD';
+ passTwo.style.display='none';
+}
+unlockBtn.addEventListener('click',async()=>{
+ const a=passOne.value,b=passTwo.value;
+ if(a.length<6){lockMessage.textContent='PASSWORD MUST BE AT LEAST 6 CHARACTERS';return}
+ if(!savedPass&&a!==b){lockMessage.textContent='PASSWORDS DO NOT MATCH';return}
+ if(savedPass){
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
+  const value=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(value!==savedPass){lockMessage.textContent='WRONG PASSWORD';return}
+ }else{
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
+  const value=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  localStorage.setItem('royal_voice_password',value);
+ }
+ lockScreen.style.display='none';
+ passOne.value='';passTwo.value='';
+});
+
 function showMessage(t){message.textContent=t}
 function setEnabled(v){
  enabled=v;
@@ -103,7 +143,26 @@ function setEnabled(v){
  showMessage(v?'DRAGON VOICE CORE ACTIVATED':'VOICE ENGINE STANDBY');
  if(!v)stopMic();
 }
-power.addEventListener('click',()=>setEnabled(!enabled));
+
+function speakRoyalIntro(){
+ if(!('speechSynthesis' in window)){showMessage('BENGALI TTS NOT AVAILABLE');return}
+ speechSynthesis.cancel();
+ const intro=new SpeechSynthesisUtterance('নাম মনে রাখিস—এম আর কিং আজমাত! পরিচয় দিতে হয় না, কাজই পরিচয় দেয়। স্বাগতম রয়্যাল ভয়েস স্টুডিওতে।');
+ intro.lang='bn-IN';
+ intro.rate=0.88;
+ intro.pitch=0.85;
+ intro.volume=1;
+ intro.onstart=()=>showMessage('ROYAL BENGALI INTRO PLAYING');
+ intro.onend=()=>showMessage('ROYAL VOICE CORE ACTIVATED');
+ intro.onerror=()=>showMessage('BENGALI VOICE NOT AVAILABLE ON THIS DEVICE');
+ speechSynthesis.speak(intro);
+}
+
+power.addEventListener('click',()=>{
+ setEnabled(!enabled);
+ if(enabled)speakRoyalIntro();
+ else if('speechSynthesis' in window)speechSynthesis.cancel();
+});
 
 sliders.forEach(s=>s.addEventListener('input',()=>{
  const val=Number(s.value),fx=s.dataset.fx;
