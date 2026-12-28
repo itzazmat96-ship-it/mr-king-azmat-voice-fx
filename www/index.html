@@ -348,6 +348,7 @@ async function startMic(){
   analyser.connect(monitorGain);
   monitorGain.connect(ctx.destination);
   masterGain.connect(recordDestination);
+  window.royalProcessedStream=recordDestination.stream;
 
   updateAudioEffects();
 
@@ -422,5 +423,23 @@ document.getElementById('mic').addEventListener('click',startMic);
 document.getElementById('stop').addEventListener('click',stopMic);
 
 </script>
+
+<div class="panel" id="royalCallPanel">
+ <div class="section-title">✦ ROYAL LIVE CALL ✦</div>
+ <input id="callRoom" type="text" maxlength="32"
+  placeholder="ENTER 6-32 CHARACTER ROOM CODE"
+  autocomplete="off"
+  style="width:100%;box-sizing:border-box;padding:13px;margin:10px 0;border-radius:10px">
+ <div class="actions">
+  <button id="createCall">CREATE CALL</button>
+  <button id="joinCall">JOIN CALL</button>
+  <button id="endCall">END CALL</button>
+ </div>
+ <div id="callStatus" class="small">START VOICE FX MIC BEFORE CALLING</div>
+ <audio id="remoteAudio" autoplay playsinline></audio>
+</div>
+<script src="socket.io.min.js"></script>
+<script src="live-call.js"></script>
+
 </body>
 </html>

@@ -5,3 +5,18 @@ android/.idea/
 android/build/
 android/app/build/
 .DS_Store
+
+# Private environment files
+.env
+.env.*
+!.env.example
+
+# Local backups and test files
+audio-engine-backup.txt
+icon-backup/
+js-check.js
+www/*backup*.html
+www/before-pro-edits.html
+
+www/index-before-*.html
+www/index-safe-before-fx.html
