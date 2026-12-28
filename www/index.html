@@ -385,7 +385,20 @@ function drawMeter(){
 }
 
 function stopMic(){
- if(recorder&&recorder.state!=='inactive')stopRecording();
+ if(recorder && recorder.state !== 'inactive'){
+  recorder.onstop = (function(originalOnStop){
+   return function(){
+    if(originalOnStop) originalOnStop.call(recorder);
+    finishMicStop();
+   };
+  })(recorder.onstop);
+  stopRecording();
+  return;
+ }
+ finishMicStop();
+}
+
+function finishMicStop(){
  if(raf)cancelAnimationFrame(raf);
  raf=null;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
@@ -394,7 +407,8 @@ function stopMic(){
   recordDestination=null;
  }
  if(ctx){ctx.close();ctx=null}
- source=bass=treble=gain=analyser=null;
+ source=bass=treble=gain=masterGain=monitorGain=analyser=null;
+ echoDelay=echoFeedback=echoWet=reverbNode=reverbWet=null;
  document.getElementById('mic').disabled=false;
  document.getElementById('stop').disabled=true;
  recordBtn.disabled=true;
