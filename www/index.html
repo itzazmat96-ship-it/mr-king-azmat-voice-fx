@@ -2,74 +2,167 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MR KING AZMAT VOICE FX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050711">
+<title>MR KING AZMAT ROYAL VOICE STUDIO</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:#050505;color:white;
- font-family:Arial,sans-serif;text-align:center;
- display:flex;flex-direction:column;align-items:center;
- justify-content:center;padding:25px
-}
-h1{color:#ffd700;font-size:25px;letter-spacing:2px}
-.sub{color:#aaa;font-size:12px;letter-spacing:3px}
-#power{
- width:245px;height:245px;border-radius:50%;
- padding:7px;border:4px solid #183d55;
- background:#000;overflow:hidden;
- box-shadow:0 0 12px #071d2b;
- transition:.3s;cursor:pointer
-}
-#power img{
- width:100%;height:100%;border-radius:50%;
- object-fit:cover;display:block
-}
-#power.on{
- border-color:#00d9ff;
- box-shadow:0 0 15px #00d9ff,0 0 35px #007bff,0 0 65px #004cff;
-}
-#status{font-size:21px;font-weight:bold;margin-top:25px;color:#888}
-#status.on{color:#00d9ff;text-shadow:0 0 12px #00d9ff}
-.hint{color:#aaa;font-size:13px;margin-top:12px}
-.footer{position:fixed;bottom:20px;color:#b99b42;font-size:12px;letter-spacing:2px}
-
-html{background:#05050c}
-body{background:transparent!important;position:relative;isolation:isolate;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#163c79aa,transparent 38%),radial-gradient(ellipse at 85% 30%,#70208088,transparent 42%),radial-gradient(ellipse at 50% 90%,#073e55aa,transparent 45%),linear-gradient(#050817,#100b24 55%,#020713);animation:skyglow 9s ease-in-out infinite alternate}
-body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:0;right:0;bottom:0;height:34vh;background:linear-gradient(145deg,transparent 35%,#101c39 35.2% 60%,transparent 60.2%),linear-gradient(35deg,transparent 28%,#172044 28.2% 55%,transparent 55.2%),linear-gradient(180deg,transparent,#07111e 75%);opacity:.9}
-body>*{position:relative}
-@keyframes skyglow{to{filter:hue-rotate(35deg) brightness(1.25)}}
-h1{ text-shadow:0 0 8px #ffd700,0 0 22px #a879ff}
-.sub{color:#d5c6ff;text-shadow:0 0 10px #a855f7}
-.panel{background:linear-gradient(145deg,#11182de8,#100b20e8)!important;border:1px solid #8164d8!important;box-shadow:0 0 12px #4d35a966,0 0 28px #087db544,inset 0 0 18px #8b5cf622;backdrop-filter:blur(12px)}
-button{transition:.25s;box-shadow:0 0 9px #5140a855}
-button:hover{border-color:#00d9ff;box-shadow:0 0 12px #00d9ff,0 0 24px #a855f7}
-.primary{background:linear-gradient(110deg,#d7ad43,#8b69d9)!important;color:#090714!important;border:1px solid #ffe18b!important;box-shadow:0 0 15px #a879ff88}
-#power{animation:dragonpulse 3s ease-in-out infinite}
-#power.on{animation:dragonpulse 1.2s ease-in-out infinite}
-@keyframes dragonpulse{50%{box-shadow:0 0 22px #00d9ff,0 0 42px #7c3aed}}
-.footer{text-shadow:0 0 12px #ffd700}
-\n/* ROYAL_FANTASY_RGB */\n</style>
+:root{--cyan:#00eaff;--purple:#a855ff;--gold:#ffd76a}
+body{margin:0;min-height:100vh;background:#050711;color:white;font-family:Arial,sans-serif;padding:22px 15px 45px;text-align:center;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-30%;z-index:-2;background:radial-gradient(circle at 20% 20%,#075b8c66,transparent 35%),radial-gradient(circle at 80% 30%,#7614a866,transparent 38%),radial-gradient(circle at 50% 90%,#004b8066,transparent 40%);animation:nebula 12s infinite alternate}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#ffffff88 1px,transparent 1px);background-size:43px 43px;opacity:.17}
+@keyframes nebula{to{transform:rotate(12deg) scale(1.12);filter:hue-rotate(35deg)}}
+h1{font-size:25px;letter-spacing:3px;margin:8px 0;color:#fff;text-shadow:0 0 8px var(--cyan),0 0 22px var(--purple)}
+.sub{font-size:11px;letter-spacing:4px;color:#b7caff}
+.tag{font-size:10px;color:var(--gold);letter-spacing:3px;margin:13px}
+.panel{width:100%;max-width:470px;margin:17px auto;padding:18px;border:1px solid #6657b9;border-radius:22px;background:linear-gradient(145deg,#101a32ed,#10091fed);box-shadow:0 0 16px #315bff55,0 0 35px #9b36ff22,inset 0 0 22px #2c7cff22;backdrop-filter:blur(12px)}
+#power{width:190px;height:190px;border-radius:50%;padding:7px;border:3px solid #415080;background:#060914;box-shadow:0 0 16px #5b3cff88;overflow:hidden;position:relative;cursor:pointer;animation:pulse 3s infinite}
+#power img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#power.on{border-color:var(--cyan);box-shadow:0 0 15px var(--cyan),0 0 35px var(--purple),0 0 65px #007bff;animation:pulse .8s infinite}
+@keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.025)}}
+#status{font-size:19px;font-weight:bold;margin:15px;color:#8992ae}
+#status.on{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
+.section-title{font-size:14px;letter-spacing:3px;color:#9eeeff;margin:4px 0 18px;text-shadow:0 0 12px #00bfff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.control{background:#0a1022;border:1px solid #394c80;border-radius:13px;padding:12px 5px;min-width:0;box-shadow:inset 0 0 12px #312c7044}
+.control label{display:block;font-size:10px;letter-spacing:1px;color:#d6dfff;font-weight:bold}
+.control output{display:block;color:var(--cyan);font-size:12px;margin-top:7px}
+input[type=range]{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:28px;height:100px;margin:10px auto;accent-color:#39dcff;touch-action:pan-y}
+input:disabled{opacity:.35}
+button{border:1px solid #655cba;border-radius:12px;padding:12px 17px;background:linear-gradient(120deg,#17294d,#31164d);color:white;font-weight:bold;letter-spacing:1px}
+button:active{transform:scale(.97)}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:17px}
+.small{font-size:11px;color:#9ca9cc;line-height:1.6}
+#meter{height:65px;display:flex;align-items:end;justify-content:center;gap:5px;margin:15px auto}
+#meter i{display:block;width:7px;height:7px;border-radius:8px;background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+#meter.live i{animation:bars .5s infinite alternate}
+#meter.live i:nth-child(2n){animation-delay:.2s}
+#meter.live i:nth-child(3n){animation-delay:.35s}
+@keyframes bars{to{height:55px;background:var(--purple)}}
+.footer{color:var(--gold);font-size:10px;letter-spacing:3px;margin:30px 0 8px}
+#message{font-size:12px;color:#a9eaff;min-height:18px;margin-top:12px}
+@media(max-width:360px){.grid{gap:6px}.control{padding:9px 2px}#power{width:165px;height:165px}}
+</style>
 </head>
 <body>
 <h1>MR KING AZMAT</h1>
 <div class="sub">ROYAL VOICE STUDIO</div>
-<div style="height:35px"></div>
-<button id="power" aria-label="Turn voice effects on or off">
-<img src="images/azmat-dp.webp" alt="AZMAT Dragon DP">
-</button>
-<div id="status">STATUS: OFF</div>
-<div class="hint">TAP THE DRAGON TO SWITCH ON / OFF</div>
+<div class="tag">⚡ CYBER ROYAL X • VOICE ENGINE ⚡</div>
+
+<div class="panel">
+ <div class="tag">DRAGON ENERGY CORE</div>
+ <button id="power" aria-label="Voice power">
+  <img src="images/azmat-dp.webp" alt="Dragon DP">
+ </button>
+ <div id="status">VOICE: OFF</div>
+ <div class="small">TAP DRAGON TO ACTIVATE / DEACTIVATE</div>
+ <div id="meter">
+  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+ </div>
+ <div id="message">VOICE ENGINE STANDBY</div>
+</div>
+
+<div class="panel">
+ <div class="section-title">✦ PRO ALL-IN-ONE EQUALIZER ✦</div>
+ <div class="grid" id="controls">
+  <div class="control"><label>BASS</label><input data-fx="bass" type="range" min="-15" max="15" value="0" disabled><output>0 dB</output></div>
+  <div class="control"><label>TREBLE</label><input data-fx="treble" type="range" min="-15" max="15" value="0" disabled><output>0 dB</output></div>
+  <div class="control"><label>ECHO</label><input data-fx="echo" type="range" min="0" max="100" value="0" disabled><output>0%</output></div>
+  <div class="control"><label>REVERB</label><input data-fx="reverb" type="range" min="0" max="100" value="0" disabled><output>0%</output></div>
+  <div class="control"><label>PITCH</label><input data-fx="pitch" type="range" min="-12" max="12" value="0" disabled><output>0</output></div>
+  <div class="control"><label>VOLUME</label><input data-fx="volume" type="range" min="0" max="150" value="100" disabled><output>100%</output></div>
+  <div class="control"><label>ROBOT</label><input data-fx="robot" type="range" min="0" max="100" value="0" disabled><output>0%</output></div>
+  <div class="control"><label>DOUBLE</label><input data-fx="double" type="range" min="0" max="100" value="0" disabled><output>0%</output></div>
+  <div class="control"><label>SPEAKER</label><input data-fx="speaker" type="range" min="0" max="150" value="100" disabled><output>100%</output></div>
+ </div>
+ <div class="actions">
+  <button id="reset">↺ RESET</button>
+  <button id="mic">🎙 START MIC</button>
+  <button id="stop" disabled>■ STOP MIC</button>
+ </div>
+ <div class="small">Adjust every slider by touch. Microphone permission is required.</div>
+</div>
 <div class="footer">POWERED BY MR KING AZMAT</div>
+
 <script>
 const power=document.getElementById('power');
 const status=document.getElementById('status');
-power.addEventListener('click',()=>{
- const on=power.classList.toggle('on');
- status.textContent=on?'STATUS: ON':'STATUS: OFF';
- status.classList.toggle('on',on);
+const message=document.getElementById('message');
+const meter=document.getElementById('meter');
+const sliders=[...document.querySelectorAll('input[type=range]')];
+let enabled=false,stream=null,ctx=null,source=null,bass=null,treble=null,gain=null,analyser=null,raf=null;
+
+function showMessage(t){message.textContent=t}
+function setEnabled(v){
+ enabled=v;
+ power.classList.toggle('on',v);
+ status.textContent=v?'VOICE: ON':'VOICE: OFF';
+ status.classList.toggle('on',v);
+ sliders.forEach(s=>s.disabled=!v);
+ meter.classList.toggle('live',v);
+ showMessage(v?'DRAGON VOICE CORE ACTIVATED':'VOICE ENGINE STANDBY');
+ if(!v)stopMic();
+}
+power.addEventListener('click',()=>setEnabled(!enabled));
+
+sliders.forEach(s=>s.addEventListener('input',()=>{
+ const val=Number(s.value),fx=s.dataset.fx;
+ const out=s.parentElement.querySelector('output');
+ out.textContent=(fx==='bass'||fx==='treble'?val+' dB':val+(fx==='pitch'?' semitones':'%'));
+ if(!ctx)return;
+ if(fx==='bass'&&bass)bass.gain.value=val;
+ if(fx==='treble'&&treble)treble.gain.value=val;
+ if(fx==='volume'&&gain)gain.gain.value=val/100;
+ if(fx==='speaker'&&gain)gain.gain.value=val/100;
+}));
+
+document.getElementById('reset').addEventListener('click',()=>{
+ sliders.forEach(s=>{s.value=s.defaultValue;s.dispatchEvent(new Event('input'))});
+ showMessage('EQUALIZER RESET');
 });
+
+async function startMic(){
+ if(!enabled){showMessage('TURN ON DRAGON CORE FIRST');return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();
+  source=ctx.createMediaStreamSource(stream);
+  bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=180;
+  treble=ctx.createBiquadFilter();treble.type='highshelf';treble.frequency.value=3000;
+  gain=ctx.createGain();analyser=ctx.createAnalyser();
+  const get=k=>Number(document.querySelector(`[data-fx="${k}"]`).value);
+  bass.gain.value=get('bass');treble.gain.value=get('treble');gain.gain.value=get('volume')/100;
+  source.connect(bass);bass.connect(treble);treble.connect(gain);gain.connect(analyser);
+  analyser.connect(ctx.destination);
+  document.getElementById('mic').disabled=true;
+  document.getElementById('stop').disabled=false;
+  showMessage('MIC ACTIVE • LIVE MONITORING');
+  drawMeter();
+ }catch(e){showMessage('MIC ERROR: '+(e.message||'Permission required'))}
+}
+function drawMeter(){
+ if(!analyser)return;
+ const data=new Uint8Array(analyser.frequencyBinCount);
+ const bars=[...meter.children];
+ function frame(){
+  analyser.getByteFrequencyData(data);
+  bars.forEach((b,i)=>{b.style.height=(5+data[i*5]/255*55)+'px'});
+  raf=requestAnimationFrame(frame);
+ }
+ frame();
+}
+function stopMic(){
+ if(raf)cancelAnimationFrame(raf);raf=null;
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(ctx){ctx.close();ctx=null}
+ source=bass=treble=gain=analyser=null;
+ document.getElementById('mic').disabled=false;
+ document.getElementById('stop').disabled=true;
+ if(!enabled)showMessage('VOICE ENGINE STANDBY');
+}
+document.getElementById('mic').addEventListener('click',startMic);
+document.getElementById('stop').addEventListener('click',stopMic);
 </script>
 </body>
 </html>
