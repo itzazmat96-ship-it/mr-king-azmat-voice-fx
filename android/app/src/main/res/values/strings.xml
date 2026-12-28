@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MR KING AZMAT VOICE FX</string>
+    <string name="title_activity_main">MR KING AZMAT VOICE FX</string>
+    <string name="package_name">com.mrkingazmat.voicefx</string>
+    <string name="custom_url_scheme">com.mrkingazmat.voicefx</string>
+</resources>

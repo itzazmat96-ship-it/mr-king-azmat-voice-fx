@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR KING AZMAT VOICE FX</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#050505;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;padding:25px
+}
+h1{color:#ffd700;font-size:25px;letter-spacing:2px}
+.sub{color:#aaa;font-size:12px;letter-spacing:3px}
+#power{
+ width:245px;height:245px;border-radius:50%;
+ padding:7px;border:4px solid #183d55;
+ background:#000;overflow:hidden;
+ box-shadow:0 0 12px #071d2b;
+ transition:.3s;cursor:pointer
+}
+#power img{
+ width:100%;height:100%;border-radius:50%;
+ object-fit:cover;display:block
+}
+#power.on{
+ border-color:#00d9ff;
+ box-shadow:0 0 15px #00d9ff,0 0 35px #007bff,0 0 65px #004cff;
+}
+#status{font-size:21px;font-weight:bold;margin-top:25px;color:#888}
+#status.on{color:#00d9ff;text-shadow:0 0 12px #00d9ff}
+.hint{color:#aaa;font-size:13px;margin-top:12px}
+.footer{position:fixed;bottom:20px;color:#b99b42;font-size:12px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<h1>MR KING AZMAT</h1>
+<div class="sub">ROYAL VOICE STUDIO</div>
+<div style="height:35px"></div>
+<button id="power" aria-label="Turn voice effects on or off">
+<img src="images/azmat-dp.webp" alt="AZMAT Dragon DP">
+</button>
+<div id="status">STATUS: OFF</div>
+<div class="hint">TAP THE DRAGON TO SWITCH ON / OFF</div>
+<div class="footer">POWERED BY MR KING AZMAT</div>
+<script>
+const power=document.getElementById('power');
+const status=document.getElementById('status');
+power.addEventListener('click',()=>{
+ const on=power.classList.toggle('on');
+ status.textContent=on?'STATUS: ON':'STATUS: OFF';
+ status.classList.toggle('on',on);
+});
+</script>
+</body>
+</html>
