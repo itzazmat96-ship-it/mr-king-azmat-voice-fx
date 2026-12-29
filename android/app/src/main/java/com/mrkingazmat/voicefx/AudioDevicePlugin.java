@@ -4,6 +4,7 @@ import android.content.Context;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -15,22 +16,37 @@ public class AudioDevicePlugin extends Plugin {
 
     @PluginMethod
     public void getDevices(PluginCall call) {
-        AudioManager audioManager =
+        AudioManager manager =
             (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
 
         JSObject result = new JSObject();
         JSObject devices = new JSObject();
+        JSArray inputs = new JSArray();
+        JSArray outputs = new JSArray();
 
         boolean wired = false;
         boolean bluetooth = false;
         boolean usb = false;
         boolean speaker = false;
 
-        AudioDeviceInfo[] outputs =
-            audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
+        for (AudioDeviceInfo device :
+                manager.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
 
-        for (AudioDeviceInfo device : outputs) {
+            JSObject item = new JSObject();
+            item.put("type", device.getType());
+            item.put("name", device.getProductName().toString());
+            inputs.put(item);
+        }
+
+        for (AudioDeviceInfo device :
+                manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+
             int type = device.getType();
+
+            JSObject item = new JSObject();
+            item.put("type", type);
+            item.put("name", device.getProductName().toString());
+            outputs.put(item);
 
             if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
                 type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES) {
@@ -61,6 +77,9 @@ public class AudioDevicePlugin extends Plugin {
         devices.put("speakerAvailable", speaker);
 
         result.put("devices", devices);
+        result.put("inputs", inputs);
+        result.put("outputs", outputs);
+
         call.resolve(result);
     }
 }
