@@ -340,13 +340,15 @@ async function startMic(){
   showMessage('MIC NOT AVAILABLE IN THIS APP');return;
  }
  try{
+  if(VoiceForeground){
+   await VoiceForeground.start();
+  }
   stream=await navigator.mediaDevices.getUserMedia({audio:{
    channelCount:1,
    echoCancellation:false,
    noiseSuppression:false,
    autoGainControl:false
   }});
-  if(VoiceForeground){try{await VoiceForeground.start();}catch(e){console.error('Foreground service:',e);}}
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   await ctx.resume();
   source=ctx.createMediaStreamSource(stream);
