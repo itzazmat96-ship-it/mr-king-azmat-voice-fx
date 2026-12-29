@@ -133,10 +133,30 @@ if(savedPass){
  unlockBtn.textContent='SET PASSWORD';
 }
 
+function speakRoyalLines(lines){
+ if(!('speechSynthesis' in window)) return;
+ speechSynthesis.cancel();
+ lines.forEach(line=>{
+  const u=new SpeechSynthesisUtterance(line);
+  u.lang='hi-IN';
+  u.rate=0.9;
+  u.pitch=0.85;
+  u.volume=1;
+  speechSynthesis.speak(u);
+ });
+}
+
+window.addEventListener('load',()=>{
+ setTimeout(()=>{
+  speakRoyalLines(['एम आर किंग आज़मत। रॉयल एटीट्यूड, रॉयल पहचान।']);
+ },900);
+});
+
 unlockBtn.addEventListener('click',async()=>{
  const a=passOne.value;
  if(a.length<6){
   lockMessage.textContent='PASSWORD MUST BE AT LEAST 6 CHARACTERS';
+  speakRoyalLines(['पासवर्ड कम से कम छह अक्षर का होना चाहिए।']);
   return;
  }
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a));
@@ -146,10 +166,13 @@ unlockBtn.addEventListener('click',async()=>{
   if(value!==savedPass){
    lockMessage.textContent='WRONG PASSWORD';
    passOne.value='';
+   speakRoyalLines(['पासवर्ड गलत है।']);
    return;
   }
+  speakRoyalLines(['पासवर्ड सही है।','वेलकम टू एम आर किंग आज़मत ऐप्स। मैं आप लोगों का स्वागत करता हूँ।']);
  }else{
   localStorage.setItem('royal_voice_password',value);
+  speakRoyalLines(['आपका पासवर्ड सेव हो गया है।','वेलकम टू एम आर किंग आज़मत ऐप्स। मैं आप लोगों का स्वागत करता हूँ।']);
  }
 
  lockScreen.style.display='none';
