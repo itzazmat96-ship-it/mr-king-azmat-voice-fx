@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AudioDevicePlugin.class);
         registerPlugin(VoiceForegroundPlugin.class);
+        registerPlugin(RoyalTTSPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

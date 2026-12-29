@@ -133,12 +133,39 @@ if(savedPass){
  unlockBtn.textContent='SET PASSWORD';
 }
 
-function speakRoyalLines(lines){
+const RoyalTTS = window.Capacitor?.registerPlugin
+ ? window.Capacitor.registerPlugin('RoyalTTS')
+ : null;
+
+async function stopRoyalSpeech(){
+ if(RoyalTTS){
+  try{
+   await RoyalTTS.stop();
+  }catch(e){
+   console.warn('Native TTS stop failed:',e);
+  }
+ }
+ if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+async function speakRoyalLines(lines, language='hi'){
+ await stopRoyalSpeech();
+
+ if(RoyalTTS){
+  try{
+   for(const line of lines){
+    await RoyalTTS.speak({text:line,language});
+   }
+   return;
+  }catch(e){
+   console.warn('Native TTS unavailable; using browser TTS:',e);
+   try{ await RoyalTTS.stop(); }catch(ignore){}
+  }
+ }
  if(!('speechSynthesis' in window)) return;
- speechSynthesis.cancel();
  lines.forEach(line=>{
   const u=new SpeechSynthesisUtterance(line);
-  u.lang='hi-IN';
+  u.lang=language==='bn'?'bn-IN':'hi-IN';
   u.rate=0.9;
   u.pitch=0.85;
   u.volume=1;
@@ -227,23 +254,18 @@ function setEnabled(v){
 }
 
 function speakRoyalIntro(){
- if(!('speechSynthesis' in window)){showMessage('BENGALI TTS NOT AVAILABLE');return}
- speechSynthesis.cancel();
- const intro=new SpeechSynthesisUtterance('নাম মনে রাখিস—এম আর কিং আজমাত! পরিচয় দিতে হয় না, কাজই পরিচয় দেয়। স্বাগতম রয়্যাল ভয়েস স্টুডিওতে।');
- intro.lang='bn-IN';
- intro.rate=0.88;
- intro.pitch=0.85;
- intro.volume=1;
- intro.onstart=()=>showMessage('ROYAL BENGALI INTRO PLAYING');
- intro.onend=()=>showMessage('ROYAL VOICE CORE ACTIVATED');
- intro.onerror=()=>showMessage('BENGALI VOICE NOT AVAILABLE ON THIS DEVICE');
- speechSynthesis.speak(intro);
+ showMessage('ROYAL BENGALI INTRO PLAYING');
+ speakRoyalLines([
+  'নাম মনে রাখিস—এম আর কিং আজমাত!',
+  'পরিচয় দিতে হয় না, কাজই পরিচয় দেয়।',
+  'স্বাগতম রয়্যাল ভয়েস স্টুডিওতে।'
+ ], 'bn');
 }
 
 power.addEventListener('click',()=>{
  setEnabled(!enabled);
  if(enabled)speakRoyalIntro();
- else if('speechSynthesis' in window)speechSynthesis.cancel();
+ else stopRoyalSpeech();
 });
 
 sliders.forEach(s=>s.addEventListener('input',()=>{
