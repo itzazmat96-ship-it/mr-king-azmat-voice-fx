@@ -109,6 +109,21 @@ button:active{transform:scale(.97)}
 
 <script>
 const VoiceForeground = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('VoiceForeground') : null;
+
+if(VoiceForeground){
+ VoiceForeground.addListener('appResumed', async ()=>{
+  if(ctx && ctx.state === 'suspended'){
+   try{
+    await ctx.resume();
+    showMessage('VOICE FX RESUMED');
+   }catch(e){
+    console.warn('AudioContext resume failed:',e);
+    showMessage('TAP MIC TO RESUME AUDIO');
+   }
+  }
+ });
+}
+
 const power=document.getElementById('power');
 const status=document.getElementById('status');
 const message=document.getElementById('message');

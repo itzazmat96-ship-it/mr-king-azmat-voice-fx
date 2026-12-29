@@ -6,6 +6,7 @@ import android.os.Build;
 
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
@@ -55,6 +56,13 @@ public class VoiceForegroundPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Could not start Voice FX service: " + e.getMessage());
         }
+    }
+
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        notifyListeners("appResumed", new JSObject());
     }
 
     @PluginMethod
