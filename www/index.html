@@ -108,6 +108,7 @@ button:active{transform:scale(.97)}
 <div class="footer">POWERED BY MR KING AZMAT</div>
 
 <script>
+const VoiceForeground = window.Capacitor?.registerPlugin ? window.Capacitor.registerPlugin('VoiceForeground') : null;
 const power=document.getElementById('power');
 const status=document.getElementById('status');
 const message=document.getElementById('message');
@@ -300,6 +301,7 @@ async function startMic(){
    noiseSuppression:false,
    autoGainControl:false
   }});
+  if(VoiceForeground){try{await VoiceForeground.start();}catch(e){console.error('Foreground service:',e);}}
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   await ctx.resume();
   source=ctx.createMediaStreamSource(stream);
@@ -400,6 +402,7 @@ function stopMic(){
 }
 
 function finishMicStop(){
+ if(VoiceForeground){VoiceForeground.stop().catch(e=>console.error('Foreground service stop:',e));}
  if(window.endRoyalCall) window.endRoyalCall();
  if(raf)cancelAnimationFrame(raf);
  raf=null;
